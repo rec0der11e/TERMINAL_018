@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TERMINAL_018 // RESTRICTED ZONE</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+    background: #000000;
+    color: #cccccc;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    padding: 1rem;
+  }
+
+  /* Сканирующие линии / эффект монитора */
+  .scanlines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background:
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
+      linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.015), rgba(0, 0, 255, 0.04));
+    background-size: 100% 4px, 3px 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .terminal {
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+    position: relative;
+    z-index: 10;
+  }
+
+  h1.warning {
+    font-size: clamp(1rem, 3vw, 1.25rem);
+    line-height: 1.7;
+    margin-bottom: 1.75rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .c-red   { color: #ff0000; text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000; }
+  .c-gray  { color: #888888; }
+  .c-white { color: #cccccc; }
+
+  .input-group {
+    margin-bottom: 1rem;
+    position: relative;
+  }
+
+  input#key {
+    width: 100%;
+    background: #000000;
+    border: 1px solid #333333;
+    color: #00ff00;
+    font-family: inherit;
+    font-size: clamp(1rem, 3.5vw, 1.35rem);
+    padding: 0.85rem 1rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    outline: none;
+    box-shadow: 0 0 12px rgba(0, 255, 0, 0.08);
+  }
+
+  input#key::placeholder {
+    color: #333333;
+  }
+
+  input#key:focus {
+    border-color: #00ff00;
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.25);
+  }
+
+  button#unlock {
+    background: transparent;
+    border: 1px solid #333333;
+    color: #cccccc;
+    font-family: inherit;
+    font-size: clamp(0.85rem, 2.5vw, 1rem);
+    padding: 0.85rem 1.75rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: all 0.15s ease;
+  }
+
+  button#unlock:hover {
+    border-color: #ff0000;
+    color: #ff0000;
+    box-shadow: 0 0 14px rgba(255, 0, 0, 0.18);
+  }
+
+  button#unlock:active {
+    transform: scale(0.96);
+  }
+
+  #message {
+    margin-top: 1.25rem;
+    font-size: clamp(0.95rem, 3vw, 1.15rem);
+    min-height: 1.4em;
+    letter-spacing: 1px;
+    display: none;
+  }
+
+  .denied {
+    color: #ff0000;
+    text-shadow: 0 0 8px #ff0000;
+  }
+
+  .granted {
+    color: #00ff00;
+    text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+  }
+
+  /* Анимация тряски поля ввода */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .shaking { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+
+  /* Мигание экрана */
+  @keyframes flash {
+    0% { background: #000000; }
+    45% { background: #ff0000; }
+    55% { background: #ff0000; }
+    100% { background: #000000; }
+  }
+  .flashing { animation: flash 0.7s ease-in-out both; }
+
+  /* Блок со ссылкой */
+  .link-box {
+    margin-top: 1.75rem;
+    display: none;
+  }
+  .link-box p {
+    color: #888888;
+    font-size: clamp(0.85rem, 2.5vw, 1rem);
+    margin-bottom: 0.5rem;
+    letter-spacing: 1px;
+  }
+  .link-box a {
+    color: #ff0000;
+    text-decoration: underline;
+    font-family: inherit;
+    font-size: clamp(0.95rem, 3vw, 1.15rem);
+  }
+  .link-box a:hover {
+    color: #ffffff;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 0.5rem; }
+    .terminal { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="scanlines"></div>
+
+  <div class="terminal">
+    <h1 class="warning">
+      <span class="c-red">WARNING: RESTRICTED ZONE</span><br>
+      <span class="c-gray">Я НЕ ХОТЕЛ, ЧТОБЫ ВЫ СЮДА ДОШЛИ. ДАЛЬШЕ ПУТИ НАЗАД НЕ БУДЕТ.</span><br>
+      <span class="c-white">ENTER KEY [18/18]:</span>
+    </h1>
+
+    <div class="input-group">
+      <input type="text" id="key" autocomplete="off" placeholder="введите ключ">
+    </div>
+
+    <button id="unlock">UNLOCK</button>
+
+    <div id="message"></div>
+
+    <div class="link-box" id="linkBox">
+      <p>ПАПКА NOWAY:</p>
+      <a href="#" id="nowayLink" target="_blank">[ССЫЛКА_НА_ПАПКУ_NOWAY]</a>
+    </div>
+  </div>
+
+<script>
+  (function() {
+    const keyInput = document.getElementById('key');
+    const unlockBtn = document.getElementById('unlock');
+    const message = document.getElementById('message');
+    const linkBox = document.getElementById('linkBox');
+    const nowayLink = document.getElementById('nowayLink');
+    const body = document.body;
+
+    const CORRECT_KEY = '0der-11e-Hren';
+
+    // Ссылку замените на реальный путь к папке NOWAY
+    nowayLink.href = 'https://drive.google.com/drive/folders/1lb0Lvtkea8nel_OVG2Qf-80Wpx1TClcP?usp=drive_link';
+
+    function resetUI() {
+      message.style.display = 'none';
+      linkBox.style.display = 'none';
+      body.classList.remove('flashing');
+      keyInput.classList.remove('shaking');
+    }
+
+    function showDenied() {
+      resetUI();
+      message.textContent = 'ACCESS DENIED // TURN BACK.';
+      message.className = 'denied';
+      message.style.display = 'block';
+      keyInput.classList.add('shaking');
+      keyInput.value = '';
+      setTimeout(() => keyInput.classList.remove('shaking'), 450);
+    }
+
+    function showGranted() {
+      resetUI();
+      message.textContent = 'ACCESS GRANTED // TOO LATE';
+      message.className = 'granted';
+      message.style.display = 'block';
+      linkBox.style.display = 'block';
+      body.classList.add('flashing');
+      setTimeout(() => body.classList.remove('flashing'), 700);
+    }
+
+    function checkKey() {
+      const value = keyInput.value.trim();
+      if (value === CORRECT_KEY) {
+        showGranted();
+      } else {
+        showDenied();
+      }
+    }
+
+    unlockBtn.addEventListener('click', checkKey);
+
+    keyInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        checkKey();
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
